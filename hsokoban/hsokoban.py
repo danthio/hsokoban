@@ -27,6 +27,11 @@ def bm_im(im):
 
 	return im_
 
+"""
+im=Image.open("icons/boy.png")
+
+im.save("icons/icon.ico")
+"""
 
 
 boy=0
@@ -371,14 +376,49 @@ level=1
 
 
 
+def check_completion():
+	global levels,level
+
+	ar=levels[level][-1][-1]
+
+	con=True
+
+	for i in ar:
+
+		x,y=i
+
+		if get_item(y,x)!="b":
+
+			con=False
+
+			break
+
+	return con
+
+
+def save():
+	global levels,level
+
+
+	with open("data/save.json","w") as file:
+
+
+		data={"level":level,"game":levels[level]}
+
+		json.dump(data,file,indent=4)
 
 
 
+overlay=[0,0]
+go={}
 def main():
 	global can
 	global level,levels
 	global boy,box,bomb,bomb2,wall,tree
 	global home,back,quit
+	global overlay
+	global st
+	global go
 
 
 	ar=levels[level][-1]
@@ -389,8 +429,7 @@ def main():
 	can.delete("all")
 
 	can.create_image(2.5,2.5,image=home,anchor="nw")
-	can.create_image(int(can["width"])-2.5-25,2.5, image=quit,anchor="nw")
-	can.create_image(int(can["width"])-2.5-25-10-25,2.5, image=back,anchor="nw")	
+	can.create_image(int(can["width"])-2.5-25,2.5, image=back,anchor="nw")	
 
 
 	can.create_text(int(can["width"])/2,15,text=f"Level - {level}",font=("FreeMono",13),fill="#ffffff")
@@ -459,6 +498,55 @@ def main():
 
 
 		y_+=50
+
+
+	if check_completion():
+
+
+		im=Image.new("RGBA",(int(can["width"]),int(can["height"])),(0,0,0,180))
+
+		overlay[0]=ImageTk.PhotoImage(im)
+
+
+		can.create_image(0,0,image=overlay[0],anchor="nw")
+
+		xx,yy=350,100
+
+		x=(int(can["width"])-xx)/2
+		y=(int(can["height"])-yy)/2
+
+		x1,y1,x2,y2=x,y,x+xx,y+yy
+
+
+		im=draw_rounded_rect(x1,y1,x2,y2,15,(0,0,0,200),outline="#ffffff",width=1)			
+
+		overlay[1]=ImageTk.PhotoImage(im)
+
+		can.create_image(x1,y1,image=overlay[1],anchor="nw")
+
+		can.create_text(x1+xx/2,y1+(y2-y1-30)/2,text=f"Level - {level}  Completed!",fill="#ffffff",font=("FreeMono",13))
+
+		can.create_line(x1,y2-30,x2,y2-30,fill="#ffffff")
+		can.create_line(x1+xx/2,y2-30,x1+xx/2,y2,fill="#ffffff")
+
+		can.create_text(x1+xx/4,y2-15,text="Main Menu",font=("FreeMono",13),fill="#ffffff")
+
+
+		col="#ffffff"
+
+		if level+1>15:
+			col="#777777"
+		can.create_text(x2-xx/4,y2-15,text="Next Level",font=("FreeMono",13),fill=col)
+
+		go={"main_menu":[x1,y2-30,x1+xx/2,y2],"next_level":[x1+xx/2,y2-30,x2,y2]}
+
+		st="gameover"
+
+
+
+	save()
+	select_level=level
+
 
 
 
@@ -586,6 +674,8 @@ def draw_rounded_rect(x1,y1,x2,y2,r,fill,outline="#000000",width=1):
 
 w,h=int(50*9),int(50*9)+30
 root=tk.Tk()
+root.iconbitmap("icons/icon.ico")
+root.title("hsokoban")
 
 wd=root.winfo_screenwidth()
 ht=root.winfo_screenheight()
@@ -635,6 +725,22 @@ def up(e):
 
 	global levels,level
 	global game
+	global st
+	global sel_lv
+	global sel_lv_txt
+
+	if st=="sel_lv":
+
+		if not sel_lv["val"]+1>15:
+
+			sel_lv["val"]+=1
+
+			can.itemconfig(sel_lv_txt,text=f"Level - {sel_lv["val"]}")
+
+
+
+	if st!="game":
+		return
 
 
 	p=get_p()
@@ -704,7 +810,23 @@ def down(e):
 
 	global levels,level
 	global game
+	global st
+	global sel_lv
+	global sel_lv_txt
 
+	if st=="sel_lv":
+
+		if not sel_lv["val"]-1<1:
+
+			sel_lv["val"]-=1
+
+			can.itemconfig(sel_lv_txt,text=f"Level - {sel_lv["val"]}")
+
+
+
+
+	if st!="game":
+		return
 
 	p=get_p()
 
@@ -764,7 +886,10 @@ def right(e):
 
 	global levels,level
 	global game
+	global st
 
+	if st!="game":
+		return
 
 	p=get_p()
 
@@ -820,7 +945,10 @@ def left(e):
 
 	global levels,level
 	global game
+	global st
 
+	if st!="game":
+		return
 
 	p=get_p()
 
@@ -877,6 +1005,32 @@ def left(e):
 		main()
 
 
+def reset():
+
+	global levels
+	global level_1,level_2,level_3,level_4,level_5,level_6,level_7,level_8
+	global level_9,level_10,level_11,level_12,level_13,level_14,level_15
+
+
+	levels={
+	1:[level_1],
+	2:[level_2],
+	3:[level_3],
+	4:[level_4],
+	5:[level_5],
+	6:[level_6],
+	7:[level_7],
+	8:[level_8],
+	9:[level_9],
+	10:[level_10],
+	11:[level_11],
+	12:[level_12],
+	13:[level_13],
+	14:[level_14],
+	15:[level_15],
+	}
+
+
 
 
 
@@ -891,6 +1045,8 @@ def b1(e):
 	global st
 	global intro_obj
 	global sel_lv,sel_lv_txt
+	global go
+	global select_level
 
 
 	if st=="intro":
@@ -931,7 +1087,27 @@ def b1(e):
 			if con==1:
 
 				if i=="Continue":
-					pass
+					
+
+					with open("data/save.json","r") as file:
+
+						data=json.load(file)
+
+
+					level=data["level"]
+					levels[level]=data["game"]
+
+					if check_completion():
+
+						level+=1
+
+						reset()
+
+					main()
+
+					st="game"
+
+					return
 
 				elif i=="New Game":
 
@@ -1047,7 +1223,7 @@ def b1(e):
 
 		#back
 
-		if int(can["width"])-2.5-25-10-25<=e.x<=int(can["width"])-2.5-25-10-25+25:
+		if int(can["width"])-2.5-25<=e.x<=int(can["width"])-2.5-25+25:
 			if 2.5<=e.y<=2.5+25:
 
 
@@ -1069,12 +1245,83 @@ def b1(e):
 
 
 
-		#quit
 
-		if int(can["width"])-2.5-25<=e.x<=int(can["width"])-2.5-25+25:
-			if 2.5<=e.y<=2.5+25:
+	elif st=="gameover":
 
-				pass
+		x1,y1,x2,y2=go["main_menu"]
+
+		cx,cy=x1+15,y2-15
+
+		r=math.sqrt((e.x-cx)**2+(e.y-cy)**2)
+
+		con=0
+
+		if r<=15:
+
+			con=1
+
+		if con==0:
+
+			if x1<=e.x<=x2:
+				if y1<=e.y<=y2-15:
+					con=1
+
+		if con==0:
+
+			if x1+15<=e.x<=x2:
+				if y2-15<=e.y<=y2:
+					con=1
+
+		if con==1:
+			intro()
+
+			return
+
+
+
+		x1,y1,x2,y2=go["next_level"]
+
+		if level+1>15:
+			select_level=1
+			return
+
+
+		con=0
+
+		cx,cy=x2-15,y2-15
+
+		r=math.sqrt((e.x-cx)**2+(e.y-cy)**2)
+
+		if r<=15:
+
+			con=1
+
+
+		if con==0:
+
+			if x1<=e.x<=x2:
+				if y1<=e.y<=y2-15:
+
+					con=1
+
+		if con==0:
+
+			if x1<=e.x<=x2-15:
+				if y2-15<=e.y<=y2:
+					con=1
+
+		if con==1:
+			reset()
+
+			level+=1
+
+			select_level=level
+
+			st="game"
+			main()
+
+			return
+
 
 
 
@@ -1093,9 +1340,11 @@ load_im()
 st=None
 
 intro_obj={}
+saved_level=None
 def intro():
 	global st
 	global intro_obj
+	global saved_level
 
 	st="intro"
 
@@ -1111,7 +1360,33 @@ def intro():
 
 		v=dir_.index("save.json")
 
-		ar.append("Continue")
+
+		with open("data/save.json","r") as file:
+
+			data=json.load(file)
+
+
+		level=data["level"]
+		levels[level]=data["game"]
+
+		saved_level=level
+
+		con=0
+
+		if check_completion():
+
+			if level+1>15:
+				con=1
+
+			level+=1
+			saved_level=level
+
+
+			reset()
+
+		if con!=1:
+
+			ar.append("Continue")
 
 	except:
 
@@ -1175,6 +1450,7 @@ def select_level():
 	global st
 	global sel_lv_txt
 	global home
+	global saved_level
 
 	can.delete("all")
 
@@ -1205,7 +1481,7 @@ def select_level():
 	can.create_image(x1,y1,image=sel_lv["sel"]["image"],anchor="nw")
 
 
-	sel_lv["val"]=1
+	sel_lv["val"]=saved_level
 
 	sel_lv_txt=can.create_text(x1+(x2-x1)/2,y1+15,text=f"Level - {sel_lv["val"]}",font=("FreeMono",13),fill="#ffffff")
 
@@ -1223,13 +1499,13 @@ def select_level():
 
 	x1,y1,x2,y2=sel_lv["sel_play"]["coords"]
 
-	im=draw_rounded_rect(x1,y1,x2,y2,15,"#ff0000",outline="#ff0000",width=1)
+	im=draw_rounded_rect(x1,y1,x2,y2,15,"#ffffff",outline="#ffffff",width=1)
 
 	sel_lv["sel_play"]["image"]=ImageTk.PhotoImage(im)
 
 	can.create_image(x1,y1,image=sel_lv["sel_play"]["image"],anchor="nw")
 
-	can.create_text(x1+(x2-x1)/2,y1+15,text="Play",font=("FreeMono",13),fill="#ffffff")
+	can.create_text(x1+(x2-x1)/2,y1+15,text="Play",font=("FreeMono",13),fill="#000000")
 
 
 
