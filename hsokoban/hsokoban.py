@@ -518,24 +518,24 @@ def main():
 		x1,y1,x2,y2=x,y,x+xx,y+yy
 
 
-		im=draw_rounded_rect(x1,y1,x2,y2,15,(0,0,0,200),outline="#ffffff",width=1)			
+		im=draw_rounded_rect(x1,y1,x2,y2,15,"#ffffff",outline="#ffffff",width=1)			
 
 		overlay[1]=ImageTk.PhotoImage(im)
 
 		can.create_image(x1,y1,image=overlay[1],anchor="nw")
 
-		can.create_text(x1+xx/2,y1+(y2-y1-30)/2,text=f"Level - {level}  Completed!",fill="#ffffff",font=("FreeMono",13))
+		can.create_text(x1+xx/2,y1+(y2-y1-30)/2,text=f"Level - {level}  Completed!",fill="#000000",font=("FreeMono",13))
 
-		can.create_line(x1,y2-30,x2,y2-30,fill="#ffffff")
-		can.create_line(x1+xx/2,y2-30,x1+xx/2,y2,fill="#ffffff")
+		can.create_line(x1,y2-30,x2,y2-30,fill="#000000")
+		can.create_line(x1+xx/2,y2-30,x1+xx/2,y2,fill="#000000")
 
-		can.create_text(x1+xx/4,y2-15,text="Main Menu",font=("FreeMono",13),fill="#ffffff")
+		can.create_text(x1+xx/4,y2-15,text="Main Menu",font=("FreeMono",13),fill="#000000")
 
 
-		col="#ffffff"
+		col="#000000"
 
 		if level+1>15:
-			col="#777777"
+			col="#808080"
 		can.create_text(x2-xx/4,y2-15,text="Next Level",font=("FreeMono",13),fill=col)
 
 		go={"main_menu":[x1,y2-30,x1+xx/2,y2],"next_level":[x1+xx/2,y2-30,x2,y2]}
@@ -545,7 +545,7 @@ def main():
 
 
 	save()
-	select_level=level
+	saved_level=level
 
 
 
@@ -1046,7 +1046,7 @@ def b1(e):
 	global intro_obj
 	global sel_lv,sel_lv_txt
 	global go
-	global select_level
+	global saved_level
 
 
 	if st=="intro":
@@ -1282,7 +1282,7 @@ def b1(e):
 		x1,y1,x2,y2=go["next_level"]
 
 		if level+1>15:
-			select_level=1
+			saved_level=1
 			return
 
 
@@ -1315,13 +1315,24 @@ def b1(e):
 
 			level+=1
 
-			select_level=level
+			saved_level=level
 
 			st="game"
 			main()
 
 			return
 
+
+def bs(e):
+	global levels,level
+
+
+	if len(levels[level])>1:
+
+
+		levels[level].pop()
+
+		main()
 
 
 
@@ -1332,7 +1343,7 @@ can.bind("<Up>",up)
 can.bind("<Down>",down)
 can.bind("<Right>",right)
 can.bind("<Left>",left)
-
+can.bind("<BackSpace>",bs)
 
 
 load_im()
