@@ -499,6 +499,8 @@ def main():
 
 		y_+=50
 
+	save()
+	saved_level=level
 
 	if check_completion():
 
@@ -544,8 +546,7 @@ def main():
 
 
 
-	save()
-	saved_level=level
+
 
 
 
@@ -1113,10 +1114,13 @@ def b1(e):
 
 
 					level=1
+					reset()
+
 
 					main()
 
 					st="game"
+
 
 					return
 
@@ -1202,6 +1206,8 @@ def b1(e):
 
 
 			level=sel_lv["val"]
+
+			reset()
 
 			main()
 
@@ -1356,6 +1362,7 @@ def intro():
 	global st
 	global intro_obj
 	global saved_level
+	global level,levels
 
 	st="intro"
 
@@ -1380,22 +1387,30 @@ def intro():
 		level=data["level"]
 		levels[level]=data["game"]
 
+
+
 		saved_level=level
 
 		con=0
 
+
 		if check_completion():
 
-			if level+1>15:
+			if level==15:
 				con=1
+				saved_level=1
 
-			level+=1
-			saved_level=level
+			else:
+
+				level+=1
+				saved_level=level
 
 
-			reset()
+			
 
-		if con!=1:
+
+
+		if con==0:
 
 			ar.append("Continue")
 
